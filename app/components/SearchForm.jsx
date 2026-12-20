@@ -158,32 +158,22 @@ export default function SearchForm({ onLocationChange }) {
       <form onSubmit={handleSubmit} className="w-full rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="grid grid-cols-1 gap-5">
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <label className="text-sm font-medium text-foreground">From</label>
               <button
                 type="button"
                 onClick={() => setShowMap(true)}
-                className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <MapIcon className="h-4 w-4" />
-                Map
+                Pick on map
               </button>
             </div>
             <LocationSearch placeholder="Origin city" onSelect={handleOriginSelect} initialValue={origin?.name || ""} className="w-full" />
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">To</label>
-              <button
-                type="button"
-                onClick={() => setShowMap(true)}
-                className="hidden items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
-              >
-                <MapIcon className="h-4 w-4" />
-                Pick on map
-              </button>
-            </div>
+            <label className="text-sm font-medium text-foreground">To</label>
             <LocationSearch placeholder="Destination city" onSelect={handleDestinationSelect} initialValue={destination?.name || ""} className="w-full" />
           </div>
         </div>
