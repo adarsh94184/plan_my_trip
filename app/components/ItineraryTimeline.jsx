@@ -1,55 +1,49 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { CheckCircle2, Coffee, Camera, Moon, MapPin } from "lucide-react";
+import { Coffee, Camera, Moon, MapPin } from "lucide-react";
 
 export default function ItineraryTimeline({ days = 3, destination }) {
-    const itinerary = Array.from({ length: days }, (_, i) => ({
-        day: i + 1,
-        activities: [
-            { time: "09:00 AM", title: "Breakfast at local cafe", icon: Coffee, type: "food" },
-            { time: "11:00 AM", title: `Explore ${destination} City Center`, icon: MapPin, type: "sightseeing" },
-            { time: "02:00 PM", title: "Visit famous landmarks", icon: Camera, type: "activity" },
-            { time: "08:00 PM", title: "Dinner & Nightlife", icon: Moon, type: "food" },
-        ],
-    }));
+  const itinerary = Array.from({ length: days }, (_, i) => ({
+    day: i + 1,
+    activities: [
+      { time: "09:00 AM", title: "Breakfast at a local cafe", icon: Coffee },
+      { time: "11:00 AM", title: `Explore ${destination}`, icon: MapPin },
+      { time: "02:00 PM", title: "Visit local landmarks", icon: Camera },
+      { time: "08:00 PM", title: "Dinner nearby", icon: Moon },
+    ],
+  }));
 
-    return (
-        <section className="py-8">
-            <h2 className="text-2xl font-bold mb-6">Your {days}-Day Itinerary</h2>
-            <div className="space-y-8">
-                {itinerary.map((day) => (
-                    <div key={day.day} className="relative pl-8 border-l-2 border-primary/20">
-                        <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-primary ring-4 ring-background" />
+  return (
+    <section>
+      <p className="mb-4 text-sm text-muted-foreground">
+        A simple starting plan for {days} {days === 1 ? "day" : "days"} in {destination}.
+      </p>
+      <div className="space-y-6">
+        {itinerary.map((day) => (
+          <div key={day.day} className="relative border-l border-border pl-6">
+            <div className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
 
-                        <h3 className="text-xl font-bold mb-4 text-foreground">Day {day.day}</h3>
+            <h3 className="mb-3 text-base font-medium text-foreground">Day {day.day}</h3>
 
-                        <div className="space-y-4">
-                            {day.activities.map((act, idx) => {
-                                const Icon = act.icon;
-                                return (
-                                    <motion.div
-                                        key={idx}
-                                        initial={{ opacity: 0, x: -20 }}
-                                        whileInView={{ opacity: 1, x: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ delay: idx * 0.1 }}
-                                        className="flex items-center gap-4 p-4 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
-                                    >
-                                        <div className="p-2 rounded-lg bg-background shadow-sm text-primary">
-                                            <Icon className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs font-semibold text-muted-foreground">{act.time}</p>
-                                            <p className="font-medium text-foreground">{act.title}</p>
-                                        </div>
-                                    </motion.div>
-                                )
-                            })}
-                        </div>
+            <div className="space-y-3">
+              {day.activities.map((act, idx) => {
+                const Icon = act.icon;
+                return (
+                  <div key={idx} className="flex items-center gap-3 rounded-xl border border-border bg-background p-4">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-foreground">
+                      <Icon className="h-4 w-4" />
                     </div>
-                ))}
+                    <div>
+                      <p className="text-xs text-muted-foreground tabular-nums">{act.time}</p>
+                      <p className="text-sm font-medium text-foreground">{act.title}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-        </section>
-    );
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
