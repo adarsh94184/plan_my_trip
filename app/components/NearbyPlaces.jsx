@@ -1,155 +1,158 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
-import { MapPin, Star, ExternalLink, Coffee, Hotel, Utensils, Camera } from "lucide-react";
+import { MapPin, ExternalLink, Coffee, Hotel, Utensils, Camera, Ticket } from "lucide-react";
 
 const CATEGORY_ICONS = {
-    "accommodation.hotel": Hotel,
-    "catering.restaurant": Utensils,
-    "catering.cafe": Coffee,
-    "tourism": Camera,
-    "entertainment": Star,
+  "accommodation.hotel": Hotel,
+  "catering.restaurant": Utensils,
+  "catering.cafe": Coffee,
+  tourism: Camera,
+  entertainment: Ticket,
 };
 
 export default function NearbyPlaces({ destination, lat, lon, radius = 5000 }) {
-    const [places, setPlaces] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [selectedCategory, setSelectedCategory] = useState("tourism");
+  const [places, setPlaces] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("tourism");
+  const [reloadKey, setReloadKey] = useState(0);
 
-    const categories = [
-        { id: "tourism", label: "Attractions", icon: Camera },
-        { id: "catering.restaurant", label: "Restaurants", icon: Utensils },
-        { id: "catering.cafe", label: "Cafes", icon: Coffee },
-        { id: "accommodation.hotel", label: "Hotels", icon: Hotel },
-        { id: "entertainment", label: "Entertainment", icon: Star },
-    ];
+  const categories = [
+    { id: "tourism", label: "Attractions", icon: Camera },
+    { id: "catering.restaurant", label: "Restaurants", icon: Utensils },
+    { id: "catering.cafe", label: "Cafes", icon: Coffee },
+    { id: "accommodation.hotel", label: "Hotels", icon: Hotel },
+    { id: "entertainment", label: "Entertainment", icon: Ticket },
+  ];
 
-    useEffect(() => {
-        const fetchPlaces = async () => {
-            if (!lat || !lon) return;
+  useEffect(() => {
+    const fetchPlaces = async () => {
+      if (!lat || !lon) return;
 
-            setLoading(true);
-            try {
-                const filter = `circle:${lon},${lat},${radius}`;
-                const response = await fetch(
-                    `/api/places?categories=${selectedCategory}&filter=${encodeURIComponent(filter)}&limit=10`
-                );
-                const data = await response.json();
-                setPlaces(data.features || []);
-            } catch (error) {
-                console.error("Failed to fetch places:", error);
-                setPlaces([]);
-            } finally {
-                setLoading(false);
-            }
-        };
+      setLoading(true);
+      setError("");
+      try {
+        const filter = `circle:${lon},${lat},${radius}`;
+        const response = await fetch(
+          `/api/places?categories=${selectedCategory}&filter=${encodeURIComponent(filter)}&limit=10`
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error || "Failed to load places");
+        }
+        setPlaces(data.features || []);
+      } catch (err) {
+        console.error("Failed to fetch places:", err);
+        setPlaces([]);
+        setError(err.message || "Could not load places.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-        fetchPlaces();
-    }, [lat, lon, radius, selectedCategory]);
+    fetchPlaces();
+  }, [lat, lon, radius, selectedCategory, reloadKey]);
 
-    return (
-        <section className="py-8">
-            <h2 className="text-2xl font-bold mb-6">
-                Explore {destination}
-            </h2>
+  return (
+    <section>
+      <p className="mb-4 text-sm text-muted-foreground">Places around {destination}</p>
 
-            {/* Category Tabs */}
-            <div className="flex flex-wrap gap-2 mb-6">
-                {categories.map((cat) => {
-                    const Icon = cat.icon;
-                    return (
-                        <button
-                            key={cat.id}
-                            onClick={() => setSelectedCategory(cat.id)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${selectedCategory === cat.id
-                                    ? "bg-primary text-primary-foreground shadow-md"
-                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                                }`}
-                        >
-                            <Icon className="w-4 h-4" />
-                            {cat.label}
-                        </button>
-                    );
-                })}
-            </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {categories.map((cat) => {
+          const Icon = cat.icon;
+          const active = selectedCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${
+                active
+                  ? "border-primary/30 bg-primary/5 text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
 
-            {/* Places Grid */}
-            {loading ? (
-                <div className="flex items-center justify-center py-12">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                </div>
-            ) : places.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                    No places found in this category
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {places.map((place, idx) => (
-                        <PlaceCard key={place.properties.place_id || idx} place={place} />
-                    ))}
-                </div>
-            )}
-        </section>
-    );
+      {loading ? (
+        <div className="flex items-center justify-center py-10">
+          <div className="h-6 w-6 rounded-full border-2 border-border border-t-primary animate-spin" />
+        </div>
+      ) : error ? (
+        <div className="rounded-xl border border-border bg-muted/30 px-4 py-8 text-center">
+          <p className="text-sm text-foreground">{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="mt-3 text-sm text-primary hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      ) : places.length === 0 ? (
+        <div className="rounded-xl border border-border bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">
+          No places found in this category.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {places.map((place, idx) => (
+            <PlaceCard key={place.properties.place_id || idx} place={place} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 
 function PlaceCard({ place }) {
-    const { properties } = place;
-    const Icon = CATEGORY_ICONS[properties.categories?.[0]] || MapPin;
+  const { properties } = place;
+  const Icon = CATEGORY_ICONS[properties.categories?.[0]] || MapPin;
 
-    const distance = properties.distance
-        ? properties.distance < 1000
-            ? `${Math.round(properties.distance)}m`
-            : `${(properties.distance / 1000).toFixed(1)}km`
-        : null;
+  const distance = properties.distance
+    ? properties.distance < 1000
+      ? `${Math.round(properties.distance)} m`
+      : `${(properties.distance / 1000).toFixed(1)} km`
+    : null;
 
-    return (
-        <div className="group p-4 rounded-xl bg-card border border-border hover:border-primary/50 hover:shadow-lg transition-all">
-            <div className="flex items-start gap-3 mb-3">
-                <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                    <Icon className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground truncate">
-                        {properties.name || properties.address_line1}
-                    </h3>
-                    {distance && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                            📍 {distance} away
-                        </p>
-                    )}
-                </div>
-            </div>
-
-            {properties.address_line2 && (
-                <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {properties.address_line2}
-                </p>
-            )}
-
-            {properties.datasource?.raw?.website && (
-                <a
-                    href={properties.datasource.raw.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                >
-                    <ExternalLink className="w-3 h-3" />
-                    Visit website
-                </a>
-            )}
-
-            {properties.datasource?.raw?.phone && (
-                <p className="text-sm text-muted-foreground mt-2">
-                    📞 {properties.datasource.raw.phone}
-                </p>
-            )}
-
-            {properties.datasource?.raw?.opening_hours && (
-                <p className="text-xs text-muted-foreground mt-2 truncate">
-                    🕒 {properties.datasource.raw.opening_hours}
-                </p>
-            )}
+  return (
+    <div className="rounded-xl border border-border bg-background p-4">
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+          <Icon className="h-4 w-4" />
         </div>
-    );
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-medium text-foreground">
+            {properties.name || properties.address_line1}
+          </h3>
+          {distance && <p className="mt-1 text-xs text-muted-foreground">{distance} away</p>}
+        </div>
+      </div>
+
+      {properties.address_line2 && (
+        <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted-foreground">{properties.address_line2}</p>
+      )}
+
+      <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+        {properties.datasource?.raw?.phone && <p>{properties.datasource.raw.phone}</p>}
+        {properties.datasource?.raw?.opening_hours && <p className="truncate">{properties.datasource.raw.opening_hours}</p>}
+      </div>
+
+      {properties.datasource?.raw?.website && (
+        <a
+          href={properties.datasource.raw.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-2 text-sm text-primary hover:underline"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          Visit website
+        </a>
+      )}
+    </div>
+  );
 }
