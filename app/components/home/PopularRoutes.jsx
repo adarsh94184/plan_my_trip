@@ -2,6 +2,8 @@
 
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { buildTripSearch, saveTripSearch } from "@/lib/trip";
+import { format, addDays } from "date-fns";
 
 const SUGGESTED_ROUTES = [
   {
@@ -42,15 +44,15 @@ export default function PopularRoutes() {
   const router = useRouter();
 
   const handleRouteSelect = (route) => {
-    const tripData = {
+    const today = new Date();
+    const tripData = buildTripSearch({
       origin: route.origin,
       destination: route.destination,
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
-      timestamp: Date.now(),
-    };
+      startDate: format(today, "yyyy-MM-dd"),
+      endDate: format(addDays(today, 3), "yyyy-MM-dd"),
+    });
 
-    sessionStorage.setItem("tripSearch", JSON.stringify(tripData));
+    saveTripSearch(tripData);
     router.push("/trips");
   };
 

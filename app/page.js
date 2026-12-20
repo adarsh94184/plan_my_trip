@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowRight } from "lucide-react";
-import SearchForm from "./components/SearchForm";
-import PopularRoutes from "./components/PopularRoutes";
+import SearchForm from "./components/home/SearchForm";
+import PopularRoutes from "./components/home/PopularRoutes";
 
-const LeafletMap = dynamic(() => import("./components/LeafletMap"), {
+const LeafletMap = dynamic(() => import("./components/map/LeafletMap"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">
