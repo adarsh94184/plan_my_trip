@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import LocationSearch from "./LocationSearch";
-import { Button } from "@/app/components/ui/button";
 import { CalendarIcon, ArrowRight, Map as MapIcon, X } from "lucide-react";
 import { format, addDays, parseISO } from "date-fns";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import dynamic from "next/dynamic";
+import LocationSearch from "./LocationSearch";
+import { Button } from "@/app/components/ui/button";
+import { buildTripSearch, loadTripSearch, saveTripSearch } from "@/lib/trip";
 
-const LeafletMap = dynamic(() => import("./LeafletMap"), {
+const LeafletMap = dynamic(() => import("../map/LeafletMap"), {
   ssr: false,
   loading: () => <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">Loading map</div>,
 });
@@ -29,20 +30,18 @@ export default function SearchForm({ onLocationChange }) {
 
   useEffect(() => {
     try {
-      const savedData = sessionStorage.getItem("tripSearch");
-      if (savedData) {
-        const parsed = JSON.parse(savedData);
-        if (parsed.origin) {
-          setOrigin(parsed.origin);
-          onLocationChange?.("origin", parsed.origin);
-        }
-        if (parsed.destination) {
-          setDestination(parsed.destination);
-          onLocationChange?.("destination", parsed.destination);
-        }
-        if (parsed.startDate) setStartDate(parseISO(parsed.startDate));
-        if (parsed.endDate) setEndDate(parseISO(parsed.endDate));
+      const parsed = loadTripSearch();
+      if (!parsed) return;
+      if (parsed.origin) {
+        setOrigin(parsed.origin);
+        onLocationChange?.("origin", parsed.origin);
       }
+      if (parsed.destination) {
+        setDestination(parsed.destination);
+        onLocationChange?.("destination", parsed.destination);
+      }
+      if (parsed.startDate) setStartDate(parseISO(parsed.startDate));
+      if (parsed.endDate) setEndDate(parseISO(parsed.endDate));
     } catch (e) {
       console.error("Error loading saved search:", e);
     }
@@ -73,15 +72,14 @@ export default function SearchForm({ onLocationChange }) {
       return;
     }
 
-    const tripData = {
-      origin: { name: origin.name, lat: origin.lat, lon: origin.lon },
-      destination: { name: destination.name, lat: destination.lat, lon: destination.lon },
+    const tripData = buildTripSearch({
+      origin,
+      destination,
       startDate: format(startDate, "yyyy-MM-dd"),
       endDate: format(endDate, "yyyy-MM-dd"),
-      timestamp: Date.now(),
-    };
+    });
 
-    sessionStorage.setItem("tripSearch", JSON.stringify(tripData));
+    saveTripSearch(tripData);
     router.push("/trips");
   };
 
@@ -158,32 +156,22 @@ export default function SearchForm({ onLocationChange }) {
       <form onSubmit={handleSubmit} className="w-full rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="grid grid-cols-1 gap-5">
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <label className="text-sm font-medium text-foreground">From</label>
               <button
                 type="button"
                 onClick={() => setShowMap(true)}
-                className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <MapIcon className="h-4 w-4" />
-                Map
+                Pick on map
               </button>
             </div>
             <LocationSearch placeholder="Origin city" onSelect={handleOriginSelect} initialValue={origin?.name || ""} className="w-full" />
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">To</label>
-              <button
-                type="button"
-                onClick={() => setShowMap(true)}
-                className="hidden items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
-              >
-                <MapIcon className="h-4 w-4" />
-                Pick on map
-              </button>
-            </div>
+            <label className="text-sm font-medium text-foreground">To</label>
             <LocationSearch placeholder="Destination city" onSelect={handleDestinationSelect} initialValue={destination?.name || ""} className="w-full" />
           </div>
         </div>
