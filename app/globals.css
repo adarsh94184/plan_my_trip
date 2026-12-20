@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   --font-sans: var(--font-inter);
@@ -23,53 +23,53 @@
   --color-card-foreground: var(--card-foreground);
 
   --color-border: var(--border);
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 }
 
 :root {
-  --background: #f8fafc; /* Slate 50 */
-  --foreground: #0f172a; /* Slate 900 */
+  --background: #f5f7fa;
+  --foreground: #111827;
 
-  --primary: #4f46e5; /* Indigo 600 */
-  --primary-foreground: #ffffff;
+  --primary: #245f9e;
+  --primary-foreground: #f7f9fc;
 
-  --secondary: #0ea5e9; /* Sky 500 */
-  --secondary-foreground: #ffffff;
+  --secondary: #eceff4;
+  --secondary-foreground: #111827;
 
-  --accent: #8b5cf6; /* Violet 500 */
-  --accent-foreground: #ffffff;
+  --accent: #245f9e;
+  --accent-foreground: #f7f9fc;
 
-  --muted: #f1f5f9; /* Slate 100 */
-  --muted-foreground: #64748b; /* Slate 500 */
+  --muted: #eceff4;
+  --muted-foreground: #5f6b7c;
 
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #111827;
 
-  --border: #e2e8f0; /* Slate 200 */
+  --border: rgba(17, 24, 39, 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #020617; /* Slate 950 */
-    --foreground: #f8fafc; /* Slate 50 */
+    --background: #0b0d12;
+    --foreground: #eef1f5;
 
-    --primary: #6366f1; /* Indigo 500 */
-    --primary-foreground: #ffffff;
+    --primary: #8bb7e5;
+    --primary-foreground: #0b0d12;
 
-    --secondary: #38bdf8; /* Sky 400 */
-    --secondary-foreground: #0f172a;
+    --secondary: #171b22;
+    --secondary-foreground: #eef1f5;
 
-    --accent: #a78bfa; /* Violet 400 */
-    --accent-foreground: #0f172a;
+    --accent: #8bb7e5;
+    --accent-foreground: #0b0d12;
 
-    --muted: #1e293b; /* Slate 800 */
-    --muted-foreground: #94a3b8; /* Slate 400 */
+    --muted: #171b22;
+    --muted-foreground: #a3acb9;
 
-    --card: #0f172a; /* Slate 900 */
-    --card-foreground: #f8fafc;
+    --card: #11141a;
+    --card-foreground: #eef1f5;
 
-    --border: #1e293b; /* Slate 800 */
+    --border: rgba(238, 241, 245, 0.1);
   }
 }
 
@@ -81,5 +81,5 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
