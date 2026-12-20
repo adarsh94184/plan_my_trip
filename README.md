@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+﻿# TripWise
+
+TripWise is a Next.js trip planner that helps compare travel options between two places in one view.
+
+It combines route search, a live map, and transport comparisons (train, bus, flight, and cab estimates) so you can pick a route faster.
+
+## Features
+
+- Search trips by origin, destination, and date
+- Autocomplete/location search with current location support
+- Interactive route map (Leaflet + Geoapify tiles)
+- Train route lookup using RailRadar data
+- Bus route options with estimated fares and schedules
+- Multi-mode transport comparison on the trip page
+- Nearby places and trip summary views
+- Debounced search and loading skeletons for smoother UI
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- Tailwind CSS 4
+- Framer Motion
+- Leaflet / React Leaflet
+- Geoapify APIs
+- RailRadar API
+
+## Project Structure
+
+```text
+app/
+  api/            API routes (geocode, places, transport, railradar)
+  components/     UI components (search, map, routes, comparison)
+  trips/          Trip results page
+lib/              Data/util helpers
+docs/             API notes
+```
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up environment variables
+
+Copy `env.example` to `.env.local` and fill in your keys:
+
+```bash
+GEOCODING=<YOUR_GEOAPIFY_KEY>
+RAILRADAR_API=<YOUR_RAILRADAR_KEY>
+```
+
+Notes:
+- `GEOCODING` is used for geocoding and Geoapify-powered map/place requests.
+- `RAILRADAR_API` is used for train search and live train data.
+
+### 3. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - start development server
+- `npm run build` - build for production
+- `npm run start` - run production build
+- `npm run lint` - run ESLint
 
-## Learn More
+## Current Status
 
-To learn more about Next.js, take a look at the following resources:
+Implemented:
+- Geocoding and place search
+- Train search/routes and live status integration
+- Transport comparison UI with fallback logic
+- Map and trip details pages
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Still mock/estimated:
+- Flight prices
+- Bus prices
+- Cab/car prices
+- Booking links
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See `TODO.txt` for the full roadmap.
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pricing shown in the app is in INR.
+- For long distances, some transport options use estimated fallbacks because of API limits.
+- This project is under active development.
