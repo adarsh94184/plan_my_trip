@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Geocoding API
  * 
  * Provides geocoding, reverse geocoding, and autocomplete functionality using Geoapify.
@@ -86,7 +86,7 @@ export async function GET(request) {
     try {
         let url;
 
-        // Reverse geocoding: coordinates → address
+        // Reverse geocoding: coordinates â†’ address
         if (type === 'reverse' && lat && lon) {
             url = `${GEOAPIFY_BASE_URL}/reverse?lat=${lat}&lon=${lon}&apiKey=${GEOAPIFY_API_KEY}`;
         }
@@ -94,7 +94,7 @@ export async function GET(request) {
         else if (type === 'autocomplete' && query) {
             url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&limit=${limit}&apiKey=${GEOAPIFY_API_KEY}`;
         }
-        // Standard search: address → coordinates
+        // Standard search: address â†’ coordinates
         else if (query) {
             url = `${GEOAPIFY_BASE_URL}/search?text=${encodeURIComponent(query)}&limit=${limit}&apiKey=${GEOAPIFY_API_KEY}`;
         }
@@ -133,3 +133,4 @@ export async function GET(request) {
         );
     }
 }
+
